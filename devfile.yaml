@@ -1,0 +1,47 @@
+schemaVersion: 2.2.0
+metadata:
+  name: design-pattern
+  displayName: Design Patterns (Java 17, Maven)
+  description: Design patterns, data structures and Java 8 practice
+  language: Java
+  projectType: Maven
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi8-latest
+      memoryLimit: 3Gi
+      cpuLimit: '1'
+      mountSources: true
+      volumeMounts:
+        - name: m2
+          path: /home/user/.m2
+  - name: m2
+    volume:
+      size: 1G
+commands:
+  - id: compile
+    exec:
+      label: "1. Compile"
+      component: tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: mvn compile
+      group:
+        kind: build
+        isDefault: true
+  - id: package
+    exec:
+      label: "2. Package (jar)"
+      component: tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: mvn clean package
+      group:
+        kind: build
+  - id: test
+    exec:
+      label: "3. Run tests"
+      component: tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: mvn test
+      group:
+        kind: test
+        isDefault: true
