@@ -1,0 +1,44 @@
+name: Run Java class
+
+on:
+  workflow_dispatch:
+    inputs:
+      class_name:
+        description: "Fully qualified class with a main method, e.g. com.mypractice.java8.chap4.StreamBasic"
+        required: true
+        type: string
+      stdin:
+        description: "Optional input for programs that read from the keyboard (use \\n for new lines)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Compile
+        run: mvn -q -B compile
+
+      - name: Run ${{ inputs.class_name }}
+        env:
+          CLASS_NAME: ${{ inputs.class_name }}
+          STDIN_TEXT: ${{ inputs.stdin }}
+        run: |
+          if [[ ! "$CLASS_NAME" =~ ^[A-Za-z_][A-Za-z0-9_.$]*$ ]]; then
+            echo "::error::Invalid class name: $CLASS_NAME"
+            exit 1
+          fi
+          printf '%b' "$STDIN_TEXT" | timeout 300 java -cp target/classes "$CLASS_NAME"
