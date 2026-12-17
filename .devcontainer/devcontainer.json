@@ -11,7 +11,19 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "vscjava.vscode-java-pack"
+        "vscjava.vscode-java-pack",
+        "redhat.java",
+        "vscjava.vscode-java-debug",
+        "vscjava.vscode-maven"
+      ],
+      "settings": {
+        "java.server.launchMode": "Standard",
+        "java.debug.settings.enableRunDebugCodeLens": true
+      }
+    },
+    "codespaces": {
+      "openFiles": [
+        "README.md"
       ]
     }
   },
